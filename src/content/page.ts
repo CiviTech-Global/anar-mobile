@@ -8,7 +8,7 @@ const words = (s: string) => s.split(' ').map(w => `<span>${w}</span>`).join(' '
 export function head(l: Lang, base: string) {
   const c = COPY[l], o = l === 'fa' ? 'l' : 'r'
   return `<title>${c.title}</title><meta name="description" content="${c.desc}">
-  <meta name="theme-color" content="#8fd0ff"><meta property="og:title" content="${c.title}"><meta property="og:description" content="${c.desc}"><meta property="og:type" content="website"><meta property="og:locale" content="${l === 'fa' ? 'fa_IR' : 'en_GB'}">
+  <meta name="theme-color" content="#05061a"><meta property="og:title" content="${c.title}"><meta property="og:description" content="${c.desc}"><meta property="og:type" content="website"><meta property="og:locale" content="${l === 'fa' ? 'fa_IR' : 'en_GB'}">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link vite-ignore rel="alternate" hreflang="fa" href="${base}"><link vite-ignore rel="alternate" hreflang="en" href="${base}en/">
   <link rel="preload" as="image" href="/renders/hero-${o}.webp" media="(min-aspect-ratio: 9/10)">`
@@ -16,30 +16,31 @@ export function head(l: Lang, base: string) {
 
 export function body(l: Lang, base: string, shopCount: number) {
   const c = COPY[l], n = (x: number) => num(x, l), other = l === 'fa' ? `${base}en/` : base, otherLang = l === 'fa' ? 'en' : 'fa'
-  const nav = `<a href="#devices">${c.devices}</a><a href="#compare">${c.compare}</a><a href="#journal">${c.journal}</a><a href="#shops">${c.shops}</a>`
+  const navA = `<a href="#devices">${c.devices}</a><a href="#compare">${c.compare}</a>`, navB = `<a href="#journal">${c.journal}</a><a href="#shops">${c.shops}</a>`, nav = navA + navB
   const lang = `<a class="lang" href="${other}" lang="${otherLang}" hreflang="${otherLang}">${c.other}</a>`
   const option = (id: string) => PHONES.map(d => `<option value="${d.id}"${d.id === id ? ' selected' : ''}>${d.name}</option>`).join('')
   const [a, b] = [PHONES[0], PHONES[4]]
 
   return `
 <a class="skip" href="#devices">${c.skip}</a>
-<header class="top" data-tone="sky">
+<header class="top" data-tone="night">
   <a class="brand" href="#top" aria-label="${c.home}">${MARK}<span>${c.brand}</span></a>
-  <nav aria-label="${c.nav}">${nav}</nav>
+  <nav class="top__a" aria-label="${c.nav}">${navA}${navB}</nav>
   <div class="top__end"><button class="find" type="button" data-search>${c.search}</button>${lang}<button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">${c.menu}</span></button></div>
 </header>
 <div class="menu" id="menu" hidden><nav aria-label="${c.nav}">${nav}</nav>${lang}</div>
 
 <main>
-  <section class="cinema" id="top" data-tone="sky">
+  <section class="cinema" id="top" data-tone="night">
     <div class="cinema__pin">
       <picture class="poster"><source media="(max-aspect-ratio: 9/10)" srcset="/renders/hero-p.webp"><img src="/renders/hero-${l === 'fa' ? 'l' : 'r'}.webp" width="1920" height="1080" alt="${c.posterAlt}" fetchpriority="high"></picture>
       <canvas class="world" aria-hidden="true"></canvas>
       <div class="scrim" aria-hidden="true"></div>
       <div class="hero">
         <h1><span class="line"><span>${c.h1[0]}</span></span> <span class="line"><span>${c.h1[1]}</span></span></h1>
-        <p>${c.lead}</p>
-        <div class="acts"><a class="btn" href="#devices">${c.ctaA}</a><a class="link" href="#compare">${c.ctaB}</a></div>
+        <div class="acts"><a class="btn" href="#devices">${c.ctaA}</a><a class="btn glass" href="#compare">${c.ctaB}</a></div>
+        <div class="hero__r"><p>${c.lead}</p>
+          <a class="chip" href="#device-${a.id}"><strong lang="en">${a.name}</strong><span>${a.blurb[l]}</span><em>${c.open}</em></a></div>
       </div>
       <div class="anatomy">
         <h2>${c.inside}</h2>
@@ -50,9 +51,9 @@ export function body(l: Lang, base: string, shopCount: number) {
     </div>
   </section>
 
-  <section class="manifesto" data-tone="sun"><p>${words(c.manifesto)}</p></section>
+  <section class="manifesto" data-tone="cobalt"><p>${words(c.manifesto)}</p></section>
 
-  <section class="panel from-sun" id="devices" data-tone="light"><div class="panel__in white">
+  <section class="panel from-cobalt" id="devices" data-tone="paper"><div class="panel__in paper">
     <div class="wrap">
       <div class="bar"><h2>${c.colTitle}</h2>
         <form class="search" role="search"><label class="sr" for="q">${c.search}</label><input id="q" type="search" placeholder="${c.searchPh}" autocomplete="off" enterkeyhint="search"></form></div>
@@ -69,7 +70,7 @@ export function body(l: Lang, base: string, shopCount: number) {
       <p class="fine">${c.finish}</p>
     </div></div></section>
 
-  <section class="panel from-white" id="compare" data-tone="sky"><div class="panel__in sky">
+  <section class="panel from-paper" id="compare" data-tone="night"><div class="panel__in night"><span class="ghost" aria-hidden="true">${c.compare}</span>
     <div class="wrap cmp">
       <div class="cmp__side"><h2>${c.cmpTitle[0]}<br><em>${c.cmpTitle[1]}</em></h2><p>${c.cmpLead}</p>
         <div class="scale">${scaleDrawing(a, b, l)}</div><ul class="legend">${scaleLegend(a, b, l)}</ul></div>
@@ -78,12 +79,12 @@ export function body(l: Lang, base: string, shopCount: number) {
         <div class="table">${compareTable(a, b, l)}</div></div>
     </div></div></section>
 
-  <section class="panel from-sky" id="journal" data-tone="light"><div class="panel__in white"><div class="wrap">
+  <section class="panel from-night" id="journal" data-tone="paper"><div class="panel__in paper"><div class="wrap">
     <h2>${c.jTitle}</h2>
     <div class="stories">${STORIES.map((s, i) => `<article class="story${i ? '' : ' lead'}"><a href="#story-${s.id}"><div class="story__i"><img src="/renders/${s.img}.webp" width="${s.w}" height="${s.h}" loading="lazy" alt="${s.alt[l]}"></div><p>${s.kind[l]}، ${c.minutes(n(readingTime(s, l)))}</p><h3>${s.title[l]}</h3></a></article>`).join('').replaceAll('، ', l === 'fa' ? '، ' : ', ')}</div>
   </div></div></section>
 
-  <section class="panel from-white" id="shops" data-tone="mint"><div class="panel__in mint"><div class="wrap">
+  <section class="panel from-paper" id="shops" data-tone="night"><div class="panel__in night"><span class="ghost" aria-hidden="true">${c.shops}</span><div class="wrap">
     <div class="shops__head"><h2>${c.mapTitle}</h2><p>${c.mapLead(n(shopCount))} ${c.mapNote}</p></div>
     <div class="shops">
       <div class="shops__list"><div class="shops__tools"><label class="sr" for="sq">${c.mapSearch}</label><input id="sq" type="search" placeholder="${c.mapSearch}" autocomplete="off"><button type="button" class="btn small" data-near>${c.near}</button></div>
@@ -92,7 +93,7 @@ export function body(l: Lang, base: string, shopCount: number) {
     </div></div></div></section>
 </main>
 
-<footer class="panel from-mint" data-tone="blue"><div class="panel__in blue"><div class="wrap">
+<footer class="panel from-night" data-tone="cobalt"><div class="panel__in cobalt"><div class="wrap">
   <p class="foot__lead">${c.footLead}</p>
   <div class="foot"><nav aria-label="${c.nav}">${nav}</nav><div><p>${c.credits}</p><p>${c.privacy}</p></div></div>
   <p class="foot__mark" aria-hidden="true">${c.brand}</p></div></div></footer>

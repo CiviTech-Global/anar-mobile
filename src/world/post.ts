@@ -81,17 +81,18 @@ export class CinePass extends Pass {
         const int N = 22; float ds = far / float(N), t = ds * ign(gl_FragCoord.xy), tr = 1.; vec3 s = vec3(0.);
         float mu = dot(rd, uSun), g = .78, hg = (1. - g * g) / pow(1. + g * g - 2. * g * mu, 1.5) * .009;
         float low = smoothstep(.12, .5, uNight), eve = smoothstep(.5, 1., uNight);
-        vec3 sunC = mix(mix(vec3(.30, .30, .28), vec3(3.0, 1.7, .75), low), vec3(1.6, .60, .62), eve) * (hg * 1.4 + .25);
-        vec3 amb = mix(mix(vec3(.50, .72, .92), vec3(.62, .46, .46), low), vec3(.34, .26, .48), eve);
+        float dawn = low * (1. - eve);
+        vec3 sunC = mix(vec3(.05, .20, 1.3), vec3(2.0, .85, .32), dawn) * (hg * 1.2 + .015);
+        vec3 amb = vec3(.003, .009, .060);
         vec3 b1 = normalize(vec3(.42 + .12 * sin(uTime * .16), 1., .10)), b2 = normalize(vec3(-.42 - .12 * sin(uTime * .13 + 2.), 1., -.05));
         for(int i = 0; i < N; i++){
           vec3 p = ro + rd * t;
           vec3 w = vec3(uTime * .010, -uTime * .006, uTime * .004);
           float n1 = texture(tNoise, p * .021 + w).r, n2 = texture(tNoise, p * .067 + w * 2.6 + n1 * .5).r;
           float wisp = smoothstep(.40, .78, n1 * .62 + n2 * .48);
-          float dens = mix(.08, .20, low) * (.0014 + exp(-max(p.y, 0.) * .27) * (.002 + wisp * .050) * uSmoke + wisp * .006 * exp(-max(p.y - 6., 0.) * .09));
+          float dens = (.0014 + exp(-max(p.y, 0.) * .27) * (.002 + wisp * .050) * uSmoke + wisp * .006 * exp(-max(p.y - 6., 0.) * .09));
           vec3 L = amb + sunC * lit(p);
-          L += uBeams * (vec3(2.4, 1.5, .35) * beam(p, vec3(-15., 0., -9.), b1) + vec3(.35, 1.5, 2.2) * beam(p, vec3(15., 0., -11.), b2));
+          L += uBeams * (vec3(.20, .55, 3.6) * beam(p, vec3(-15., 0., -9.), b1) + vec3(1.2, 1.7, 3.2) * beam(p, vec3(15., 0., -11.), b2));
           float a = exp(-dens * ds); s += tr * L * (1. - a); tr *= a; t += ds;
         }
         gl_FragColor = vec4(s, tr);
@@ -158,10 +159,10 @@ export const GradeShader = {
     void main(){
       vec2 q = vUv - .5; float r2 = dot(q, q); vec2 ca = q * r2 * .006;
       vec3 c = vec3(texture2D(tDiffuse, vUv + ca).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - ca).b);
-      c = clamp(film(max(c, 0.) * .92), 0., 1.);
-      c = clamp(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.22), 0., 1.);
-      c *= 1. - r2 * .16;
+      c = clamp(film(max(c, 0.) * 1.05), 0., 1.);
+      c = clamp(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.06), 0., 1.);
+      c *= 1. - r2 * .55;
       c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
-      gl_FragColor = vec4(c + (h(gl_FragCoord.xy) - .5) * .010, 1.);
+      gl_FragColor = vec4(c + (h(gl_FragCoord.xy) - .5) * .016, 1.);
     }`,
 }

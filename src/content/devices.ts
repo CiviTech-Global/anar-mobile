@@ -7,7 +7,7 @@ export interface Device {
   inch: number; px: [number, number]; ppi: number; hz: number | null; nits: number | null; panel: string
   chip: string; ram: string; storage: string; lenses: Lens[]; front: number | null
   mah: number | null; hours?: number; wired: number | null; wireless: number | null; os: string; ip: string | null
-  tone: 'sky' | 'peach' | 'mint' | 'sun' | 'lilac' | 'leaf' | 'aqua'; span: number; blurb: T; sources: [string, string][]
+  tone: 'cobalt' | 'indigo' | 'ice'; span: number; blurb: T; sources: [string, string][]
 }
 
 // null means no source we checked gives the figure. It is shown as "not published", never guessed.
@@ -16,49 +16,49 @@ export const DEVICES: Device[] = [
     id: 'mate', brand: 'Huawei', name: 'Mate 90 Air', kind: 'phone', tier: 'flagship', isNew: true, mm: [165, 81.4, 6.6], g: 208,
     inch: 7.0, px: [2760, 1320], ppi: 437, hz: 120, nits: null, panel: 'OLED', chip: 'Kirin 9020', ram: '12', storage: '256 / 512',
     lenses: [{ mp: 50, role: 'main' }, { mp: 12, role: 'tele' }, { mp: 8, role: 'wide' }], front: 10.7, mah: 6500, wired: 66, wireless: null, os: 'HarmonyOS', ip: null,
-    tone: 'sky', span: 7, blurb: { fa: 'نمایشگر هفت اینچی در بدنه‌ای به ضخامت ۶٫۶ میلی‌متر.', en: 'A seven-inch display in a body 6.6 mm thin.' },
+    tone: 'cobalt', span: 6, blurb: { fa: 'نمایشگر هفت اینچی در بدنه‌ای به ضخامت ۶٫۶ میلی‌متر.', en: 'A seven-inch display in a body 6.6 mm thin.' },
     sources: [['Notebookcheck', 'https://www.notebookcheck.net/Huawei-Mate-90-Air-Reviews-and-Specs.1484133.0.html'], ['Notebookcheck News', 'https://notebookcheck.net/Huawei-unveils-Mate-90-Air-with-6-500-mAh-battery-and-7-inch-display-in-ultra-thin-body.1458810.0.html']],
   },
   {
     id: 'honor', brand: 'Honor', name: 'Honor 700', kind: 'phone', tier: 'mid', isNew: true, mm: [156, 74.7, 7.96], g: 211,
     inch: 6.57, px: [2728, 1264], ppi: 458, hz: 120, nits: 8000, panel: 'OLED', chip: 'Snapdragon 8s Gen 4', ram: '12 / 16', storage: '256 / 512',
     lenses: [{ mp: 200, role: 'main' }, { mp: 50, role: 'tele' }, { mp: 12, role: 'wide' }], front: 50, mah: 9000, wired: 80, wireless: null, os: 'MagicOS 11', ip: 'IP68 / IP69',
-    tone: 'peach', span: 5, blurb: { fa: 'نمایشگر دوم در پشت گوشی و باتری ۹۰۰۰ میلی‌آمپرساعتی.', en: 'A second display on the back and a 9,000 mAh battery.' },
+    tone: 'indigo', span: 3, blurb: { fa: 'نمایشگر دوم در پشت گوشی و باتری ۹۰۰۰ میلی‌آمپرساعتی.', en: 'A second display on the back and a 9,000 mAh battery.' },
     sources: [['Beebom', 'https://gadgets.beebom.com/news/honor-700-series-launches-china-key-specs-price'], ['GSMchoice', 'https://www.gsmchoice.com/en/catalogue/honor/700/'], ['Nokiamob', 'https://nokiamob.net/2026/11/23/honor-700-series-launches-with-rear-displays-200mp-cameras-and-huge-batteries/']],
   },
   {
     id: 'osta', brand: 'Huawei', name: 'Osta O1 Pro', kind: 'phone', tier: 'mid', isNew: true, mm: [144.1, 87, 6.7], g: 200,
     inch: 6.39, px: [2232, 1320], ppi: 406, hz: 120, nits: null, panel: 'OLED', chip: 'Kirin 9030S', ram: '12 / 16', storage: '256 / 512 / 1024',
     lenses: [{ mp: 200, role: 'main' }, { mp: 50, role: 'tele' }], front: 50, mah: 7000, wired: 66, wireless: 50, os: 'HarmonyOS 7', ip: null,
-    tone: 'mint', span: 4, blurb: { fa: 'کوتاه و پهن، با نمایشگر ۵ به ۳ که مثل دفترچه در دست می‌نشیند.', en: 'Short and wide: a 5:3 screen that sits in the hand like a notebook.' },
+    tone: 'indigo', span: 3, blurb: { fa: 'کوتاه و پهن، با نمایشگر ۵ به ۳ که مثل دفترچه در دست می‌نشیند.', en: 'Short and wide: a 5:3 screen that sits in the hand like a notebook.' },
     sources: [['Notebookcheck', 'https://www.notebookcheck.net/Huawei-Osta-O1-Pro-Reviews-and-Specs.1484297.0.html'], ['Huawei Central', 'https://www.huaweicentral.com/huawei-osta-o1-pro-full-phone-specifications/amp/']],
   },
   {
     id: 'choice', brand: 'Honor', name: 'Choice T20', kind: 'phone', tier: 'entry', isNew: true, mm: [168.3, 78.3, 8.8], g: 213,
     inch: 6.78, px: [1576, 720], ppi: 256, hz: 90, nits: 600, panel: 'IPS LCD', chip: 'Unisoc T615', ram: '4', storage: '64',
     lenses: [{ mp: 13, role: 'main' }], front: 5, mah: 7000, wired: 15, wireless: null, os: 'Android 16', ip: null,
-    tone: 'sun', span: 4, blurb: { fa: 'اقتصادی، با باتری بزرگ و جک هدفون. فقط یک دوربین واقعی دارد.', en: 'Affordable, with a big battery and a headphone jack. Only one of its rings is a camera.' },
+    tone: 'ice', span: 3, blurb: { fa: 'اقتصادی، با باتری بزرگ و جک هدفون. فقط یک دوربین واقعی دارد.', en: 'Affordable, with a big battery and a headphone jack. Only one of its rings is a camera.' },
     sources: [['TechSpecs', 'https://www.techspecs.info/honor-choice-t20/'], ['TechNave', 'https://technave.com/gadget/Honor-Choice-T20-Price-in-Malaysia-Spec-47861.html']],
   },
   {
     id: 'ultra', brand: 'Samsung', name: 'Galaxy S25 Ultra', kind: 'phone', tier: 'flagship', isNew: false, mm: [162.8, 77.6, 8.2], g: 218,
     inch: 6.9, px: [3120, 1440], ppi: 498, hz: 120, nits: 2600, panel: 'AMOLED', chip: 'Snapdragon 8 Elite', ram: '12 / 16', storage: '256 / 512 / 1024',
     lenses: [{ mp: 200, role: 'main' }, { mp: 50, role: 'tele' }, { mp: 10, role: 'tele' }, { mp: 50, role: 'wide' }], front: 12, mah: 5000, wired: 45, wireless: 15, os: 'One UI 7', ip: 'IP68',
-    tone: 'lilac', span: 4, blurb: { fa: 'چهار دوربین با دو زوم اپتیکال و تیزترین نمایشگر این مجموعه.', en: 'Four cameras, two optical zooms and the sharpest display here.' },
+    tone: 'cobalt', span: 3, blurb: { fa: 'چهار دوربین با دو زوم اپتیکال و تیزترین نمایشگر این مجموعه.', en: 'Four cameras, two optical zooms and the sharpest display here.' },
     sources: [['Wikipedia', 'https://en.wikipedia.org/wiki/Samsung_Galaxy_S25']],
   },
   {
     id: 'poco', brand: 'Xiaomi', name: 'Poco X7 Pro', kind: 'phone', tier: 'mid', isNew: false, mm: [160.75, 75.24, 8.29], g: 195,
     inch: 6.67, px: [2712, 1220], ppi: 446, hz: 120, nits: 3200, panel: 'AMOLED', chip: 'Dimensity 8400-Ultra', ram: '8 / 12', storage: '256 / 512',
     lenses: [{ mp: 50, role: 'main' }, { mp: 8, role: 'wide' }], front: 20, mah: 6000, wired: 90, wireless: null, os: 'HyperOS 2', ip: null,
-    tone: 'leaf', span: 5, blurb: { fa: 'سبک‌ترین گوشی این مجموعه، با سریع‌ترین شارژ.', en: 'The lightest phone here, and the fastest to charge.' },
+    tone: 'ice', span: 6, blurb: { fa: 'سبک‌ترین گوشی این مجموعه، با سریع‌ترین شارژ.', en: 'The lightest phone here, and the fastest to charge.' },
     sources: [['Poco', 'https://www.po.co/global/product/poco-x7-pro/specs/']],
   },
   {
     id: 'watch', brand: 'Apple', name: 'Watch Series 10', kind: 'watch', tier: 'flagship', isNew: false, mm: [46, 39, 9.7], g: 36.4,
     inch: 1.99, px: [496, 416], ppi: 326, hz: null, nits: 2000, panel: 'LTPO OLED', chip: 'S10', ram: '', storage: '64',
     lenses: [], front: null, mah: null, hours: 18, wired: null, wireless: null, os: 'watchOS 11', ip: '50 m / IP6X',
-    tone: 'aqua', span: 7, blurb: { fa: 'ساعتی ۳۶ گرمی با نمایشگر همیشه‌روشن و مقاومت تا عمق ۵۰ متر.', en: 'A 36-gram watch with an always-on display, water-resistant to 50 metres.' },
+    tone: 'indigo', span: 6, blurb: { fa: 'ساعتی ۳۶ گرمی با نمایشگر همیشه‌روشن و مقاومت تا عمق ۵۰ متر.', en: 'A 36-gram watch with an always-on display, water-resistant to 50 metres.' },
     sources: [['Apple', 'https://support.apple.com/en-us/121202']],
   },
 ]

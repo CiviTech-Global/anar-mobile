@@ -38,14 +38,15 @@ export function bakeFbm(n = 512, cells = 16) {
   return t
 }
 
-/** One day over Tehran. t: 0 = clear midday, .5 = golden hour, 1 = pink dusk. Never dark. */
+/** One night over Tehran. t: 0 = cobalt, .5 = a thin golden hour on the horizon, 1 = deep indigo. */
 export const SKY = /* glsl */ `
 vec3 skyBase(vec3 d, vec3 sun, float t){
   float h = max(d.y, 0.);
-  float toward = pow(max(dot(normalize(vec3(d.x, 0., d.z)), normalize(vec3(sun.x, 0., sun.z))) * .5 + .5, 0.), 3.);
-  vec3 day  = mix(vec3(.34, .68, 1.0), vec3(.02, .19, .74), smoothstep(-.02, .28, h));
-  vec3 gold = mix(mix(vec3(.72, .60, .66), vec3(1.25, .72, .30), toward), vec3(.13, .36, .80), smoothstep(0., .32, h));
-  vec3 dusk = mix(mix(vec3(.42, .32, .74), vec3(1.05, .46, .40), toward), vec3(.09, .17, .62), smoothstep(0., .34, h));
-  return t < .5 ? mix(day, gold, smoothstep(.12, .5, t)) : mix(gold, dusk, smoothstep(.5, 1., t));
+  float toward = pow(max(dot(normalize(vec3(d.x, 0., d.z)), normalize(vec3(sun.x, 0., sun.z))) * .5 + .5, 0.), 14.);
+  vec3 low  = mix(vec3(.004, .010, .060), vec3(.012, .085, .78), toward), high = vec3(.022, .014, .085);
+  vec3 blue = mix(low, high, smoothstep(0., .30, h));
+  vec3 gold = mix(mix(vec3(.010, .020, .16), vec3(1.0, .42, .12), pow(toward, 1.6) * smoothstep(.13, 0., h)), vec3(.010, .030, .26), smoothstep(0., .16, h));
+  vec3 deep = mix(mix(vec3(.004, .008, .050), vec3(.020, .050, .50), toward), vec3(.012, .007, .050), smoothstep(0., .30, h));
+  return t < .5 ? mix(blue, gold, smoothstep(.12, .5, t)) : mix(gold, deep, smoothstep(.5, .85, t));
 }
 `

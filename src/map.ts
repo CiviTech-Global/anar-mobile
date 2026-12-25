@@ -22,14 +22,14 @@ function style(l: Lang): StyleSpecification {
     version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
     layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#f4f9fb' } },
-      { id: 'green', type: 'fill', source: 'omt', 'source-layer': 'landcover', paint: { 'fill-color': '#d8f0cd' } },
-      { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': '#bfe8b2' } },
-      { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#8ed4ff' } },
-      road('r3', ['minor', 'service', 'track'], '#ffffff', [.2, 9], 12), road('r2', ['secondary', 'tertiary'], '#ffffff', [.4, 13], 10), road('r1', ['primary', 'trunk'], '#ffe08a', [.8, 17]), road('r0', ['motorway'], '#ffc02e', [1, 20]),
-      { id: 'b3d', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#e9eef4', 40, '#cfe4f7', 120, '#a9cdf2'], 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-opacity': .9 } },
-      { id: 'streets', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': '#48618a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } },
-      { id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb', 'quarter', 'neighbourhood']]], layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': ['match', ['get', 'class'], 'city', 20, 'town', 16, 13], 'text-max-width': 8 }, paint: { 'text-color': '#0b2447', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } },
+      { id: 'bg', type: 'background', paint: { 'background-color': '#060817' } },
+      { id: 'green', type: 'fill', source: 'omt', 'source-layer': 'landcover', paint: { 'fill-color': '#080c22' } },
+      { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': '#0a1130' } },
+      { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#0c1f7a' } },
+      road('r3', ['minor', 'service', 'track'], '#131b42', [.2, 9], 12), road('r2', ['secondary', 'tertiary'], '#1b2760', [.4, 13], 10), road('r1', ['primary', 'trunk'], '#2742b8', [.8, 17]), road('r0', ['motorway'], '#3f6bff', [1, 20]),
+      { id: 'b3d', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#111838', 40, '#1f2d72', 120, '#4463d8'], 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-opacity': .9 } },
+      { id: 'streets', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': '#93a8e6', 'text-halo-color': '#060817', 'text-halo-width': 1.6 } },
+      { id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb', 'quarter', 'neighbourhood']]], layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': ['match', ['get', 'class'], 'city', 20, 'town', 16, 13], 'text-max-width': 8 }, paint: { 'text-color': '#e6edff', 'text-halo-color': '#060817', 'text-halo-width': 1.8 } },
     ],
   } as unknown as StyleSpecification
 }
@@ -91,11 +91,11 @@ export async function initShops(root: HTMLElement, l: Lang, calm: boolean) {
     const m = map
     m.on('load', () => {
       m.addSource('shops', { type: 'geojson', data: geo(shops), cluster: true, clusterRadius: 34, clusterMaxZoom: 14 })
-      m.addLayer({ id: 'cluster', type: 'circle', source: 'shops', filter: ['has', 'point_count'], paint: { 'circle-color': '#0b66cc', 'circle-radius': ['step', ['get', 'point_count'], 15, 8, 20, 25, 27], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 } })
+      m.addLayer({ id: 'cluster', type: 'circle', source: 'shops', filter: ['has', 'point_count'], paint: { 'circle-color': '#1a44e8', 'circle-radius': ['step', ['get', 'point_count'], 15, 8, 20, 25, 27], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 } })
       m.addLayer({ id: 'count', type: 'symbol', source: 'shops', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#fff' } })
-      m.addLayer({ id: 'shop', type: 'circle', source: 'shops', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': '#f0503f', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
-      m.addLayer({ id: 'shop-on', type: 'circle', source: 'shops', filter: ['==', ['get', 'id'], active], paint: { 'circle-color': '#fff', 'circle-radius': 11, 'circle-stroke-color': '#f0503f', 'circle-stroke-width': 5 } })
-      m.addLayer({ id: 'shop-name', type: 'symbol', source: 'shops', minzoom: 15, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#0b2447', 'text-halo-color': '#ffffff', 'text-halo-width': 2 } })
+      m.addLayer({ id: 'shop', type: 'circle', source: 'shops', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': '#ff2438', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
+      m.addLayer({ id: 'shop-on', type: 'circle', source: 'shops', filter: ['==', ['get', 'id'], active], paint: { 'circle-color': '#fff', 'circle-radius': 11, 'circle-stroke-color': '#ff2438', 'circle-stroke-width': 5 } })
+      m.addLayer({ id: 'shop-name', type: 'symbol', source: 'shops', minzoom: 15, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#e6edff', 'text-halo-color': '#060817', 'text-halo-width': 2 } })
       m.on('click', 'shop', e => { const id = e.features?.[0]?.properties?.id; if (id) { if (!list.querySelector(`[data-id="${id}"]`)) { q.value = ''; draw() } select(+id, true) } })
       m.on('click', 'cluster', async e => { const f = e.features?.[0]; if (!f) return; const z = await (m.getSource('shops') as GeoJSONSource).getClusterExpansionZoom(f.properties!.cluster_id); m.easeTo({ center: e.lngLat, zoom: z + .3 }) })
       for (const k of ['shop', 'cluster']) { m.on('mouseenter', k, () => { m.getCanvas().style.cursor = 'pointer' }); m.on('mouseleave', k, () => { m.getCanvas().style.cursor = '' }) }

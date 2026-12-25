@@ -34,7 +34,7 @@ function rippleMap(n = 256) {
   return t
 }
 
-/** Clear shallow water over pale stone: a planar reflection, bent by flow-mapped ripples and broken into puddles by fractal noise. */
+/** Black water over dark stone: a planar reflection, bent by flow-mapped ripples and broken into puddles by fractal noise. */
 export function buildGround(u: WorldUniforms, low: boolean) {
   const res = low ? 384 : 720
   const geo = new THREE.PlaneGeometry(700, 700)
@@ -69,12 +69,12 @@ export function buildGround(u: WorldUniforms, low: boolean) {
           for(int i = -2; i <= 2; i++){ float f = float(i), w = exp(-f * f * .3); refl += texture2D(tDiffuse, uv + vec2(0., f * 1.5 * rough * (.35 + grit))).rgb * w; tw += w; }
           refl /= tw;
           float fres = .06 + .94 * pow(1. - max(-ray.y, 0.), 4.2);
-          vec3 light = mix(mix(vec3(1.), vec3(1., .80, .64), smoothstep(.1, .5, uNight)), vec3(.62, .52, .74), smoothstep(.5, 1., uNight));
-          vec3 water = mix(vec3(.05, .50, .62), vec3(.012, .28, .50), smoothstep(4., 40., r) * .8) + .05 * grit;   // clear shallows, deeper further out
-          vec3 stone = mix(vec3(.60, .60, .56) * (.75 + .5 * grit), water, puddle) * light;
+          vec3 light = vec3(1.);
+          vec3 water = vec3(.0015, .004, .022) * (.6 + grit);   // black water
+          vec3 stone = mix(vec3(.012, .017, .060) * (.6 + grit), water, puddle) * light;
           vec2 slab = abs(fract(vW.xz / 2.4) - .5); stone *= mix(.86 + .14 * smoothstep(.0, .03, .5 - max(slab.x, slab.y)), 1., puddle * .7);
-          stone += vec3(.9, 1., 1.) * pow(max(0., 1. - abs(n.x + n.y) * 9.), 6.) * .10 * puddle * light;          // caustic glints
-          float mirror = clamp(fres, 0., 1.) * mix(.25, .92, puddle);
+          stone += vec3(.10, .24, 1.) * pow(max(0., 1. - abs(n.x + n.y) * 9.), 6.) * .10 * puddle * light;          // caustic glints
+          float mirror = clamp(fres, 0., 1.) * mix(.40, 1.05, puddle);
           vec3 col = stone * (1. - mirror) + refl * mirror;
           float air = 1. - exp(-pow(dist * .0036, 1.5));
           gl_FragColor = vec4(mix(col, skyBase(vec3(ray.x, .015, ray.z), uSun, uNight), air), 1.);
@@ -91,7 +91,7 @@ export function buildGround(u: WorldUniforms, low: boolean) {
   ground.onBeforeRender = function (...a) { if (tick++ % 2 === 0) mirror.apply(this, a) }
 
   // soft contact shadows sit on their own transparent layer above the mirror
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), new THREE.ShadowMaterial({ color: 0x0b3a66, opacity: .34 }))
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), new THREE.ShadowMaterial({ color: 0x000208, opacity: .6 }))
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .02; shadow.receiveShadow = true
   return { ground, shadow }
 }

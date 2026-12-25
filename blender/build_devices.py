@@ -17,15 +17,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_GLB = os.path.join(ROOT, "public", "models")
 OUT_PNG = os.path.join(ROOT, "blender", "out")
 
-# linear RGB: one cheerful colour per device
-SUN = (1.0, 0.60, 0.018)
-CORAL = (1.0, 0.13, 0.075)
-MINT = (0.16, 0.72, 0.56)
-OCEAN = (0.012, 0.20, 0.74)
-OCEAN_DEEP = (0.006, 0.10, 0.46)
-LILAC = (0.42, 0.32, 0.86)
-SKY = (0.50, 0.80, 1.0)
-SILVER = (0.72, 0.71, 0.70)
+# linear RGB: one family of cobalt, ice and black, with red kept for the smallest accents
+INK = (0.0035, 0.004, 0.010)
+COBALT = (0.010, 0.060, 0.80)
+DEEP = (0.004, 0.012, 0.16)
+ICE = (0.42, 0.58, 1.0)
+FROST = (0.72, 0.80, 0.98)
+RED = (0.90, 0.006, 0.020)
+SILVER = (0.62, 0.68, 0.82)
 
 
 # ---------------------------------------------------------------- materials
@@ -100,19 +99,19 @@ def smooth(a, b, x):
 
 # sRGB wallpaper inks
 W_DEEP, W_BLUE, W_AQUA, W_PALE, W_SUN, W_CORAL, W_PINK, W_LILAC, W_MINT = (
-    (.03, .24, .62), (.10, .53, .95), (.38, .80, 1.0), (.93, .98, 1.0), (1.0, .82, .20), (1.0, .43, .36), (1.0, .66, .74), (.66, .58, .98), (.30, .84, .72))
+    (.01, .02, .10), (.06, .16, .82), (.30, .48, 1.0), (.84, .90, 1.0), (.66, .77, 1.0), (.92, .06, .11), (.40, .52, .98), (.36, .34, .92), (.10, .24, .92))
 
 
 def wall_horizon():
     """A sun coming up over blue."""
     x, y = grid()
-    img = mix(W_BLUE, W_AQUA, smooth(0.0, 0.55, y))
+    img = mix((.01, .01, .05), W_BLUE, smooth(0.0, 0.62, y))
     d = np.hypot(x, y - 0.60)
     for r, a in ((.40, .22), (.31, .30), (.23, .42)):
         img = img * (1 - (smooth(r, r - .004, d) * a)[..., None]) + np.array(W_PALE) * (smooth(r, r - .004, d) * a)[..., None]
     m = smooth(.155, .151, d)[..., None]
-    img = img * (1 - m) + mix((1.0, .90, .42), W_SUN, smooth(.45, .75, y)) * m
-    for k, c in enumerate((W_MINT, (.10, .66, .80), W_DEEP)):
+    img = img * (1 - m) + mix(W_PALE, W_AQUA, smooth(.45, .75, y)) * m
+    for k, c in enumerate(((.05, .13, .66), (.025, .06, .36), W_DEEP)):
         edge = .66 + k * .085 + .028 * np.sin(x * (9 + k * 3) + k * 1.9 + .6)
         m = smooth(edge, edge + .003, y)[..., None]
         img = img * (1 - m) + np.array(c) * m
@@ -121,16 +120,16 @@ def wall_horizon():
 
 def wall_sphere():
     x, y = grid()
-    img = mix((1.0, .93, .72), W_PINK, smooth(0.05, 0.85, y))
+    img = mix(W_DEEP, W_BLUE, smooth(0.05, 0.95, y))
     d = np.hypot(x, y - 0.62)
-    img = np.where((d < 0.2)[..., None], mix(W_CORAL, W_SUN, smooth(0.42, 0.86, y + x * 0.4)), img)
+    img = np.where((d < 0.2)[..., None], mix(W_PALE, W_AQUA, smooth(0.42, 0.86, y + x * 0.4)), img)
     return img * (1 - 0.10 * np.exp(-((d - 0.2) / 0.015) ** 2)[..., None])
 
 
 def wall_ribbon():
     x, y = grid()
-    img = mix(W_PALE, (1, 1, 1), y)
-    for k, (off, lo, hi) in enumerate(((-0.36, W_BLUE, W_AQUA), (0.0, (1.0, .62, .12), W_SUN), (0.36, (.95, .30, .36), W_PINK))):
+    img = mix((.02, .03, .12), (.01, .012, .05), y)
+    for k, (off, lo, hi) in enumerate(((-0.36, W_BLUE, W_AQUA), (0.0, (.40, .52, .95), W_PALE), (0.36, (.03, .08, .50), W_BLUE))):
         c = 0.5 + off + 0.13 * np.sin(x * 11 + k * 2.1)
         t = (y - c) / 0.085
         inside = np.abs(t) < 1
@@ -143,8 +142,8 @@ def wall_ribbon():
 
 def wall_circles():
     x, y = grid()
-    img = mix((.80, .94, 1.0), W_PALE, y)
-    for cx, cy, r, a, c in ((-0.08, 0.33, 0.21, .92, W_SUN), (0.10, 0.62, 0.17, .88, W_CORAL), (0.16, 0.12, 0.10, .85, W_MINT), (0.0, 0.97, 0.16, .9, W_BLUE)):
+    img = mix((.02, .03, .14), (.01, .01, .05), y)
+    for cx, cy, r, a, c in ((-0.08, 0.33, 0.21, .92, W_SUN), (0.10, 0.62, 0.17, .88, W_MINT), (0.16, 0.12, 0.10, .9, W_CORAL), (0.0, 0.97, 0.16, .9, W_BLUE)):
         d = np.hypot(x - cx, y - cy)
         m = smooth(r, r - 0.004, d) * a
         col = mix(c, W_PALE, smooth(-r, r * 1.4, (y - cy) * -1 + (x - cx) * 0.4) * 0.45)
@@ -154,7 +153,7 @@ def wall_circles():
 
 def wall_folds():
     x, y = grid()
-    img = mix((.97, .95, 1.0), (.84, .88, 1.0), y)
+    img = mix((.78, .85, 1.0), (.42, .54, .98), y)
     for cx, cy, r, c in ((0.03, 0.33, 0.20, W_LILAC), (-0.03, 0.66, 0.20, W_BLUE)):
         d = np.hypot(x - cx, y - cy)
         t = np.arctan2(y - cy, x - cx)
@@ -165,8 +164,8 @@ def wall_folds():
 
 def wall_beams():
     x, y = grid()
-    img = mix(W_BLUE, W_MINT, y)
-    for s, col, w in ((1, W_SUN, 0.055), (-1, (1, 1, 1), 0.030)):
+    img = mix((.015, .02, .10), (.03, .08, .50), y)
+    for s, col, w in ((1, W_SUN, 0.055), (-1, W_BLUE, 0.030)):
         d = (x * 1.6 * s + (y - 0.5)) / 1.9
         m = smooth(w, w - 0.004, np.abs(d))[..., None]
         img = img * (1 - m) + np.array(col) * m
@@ -322,7 +321,7 @@ def palette():
         pupil=mat("LensPupil", (0.01, 0.07, 0.22), 0.9, 0.08, 1.0),
         steel=mat("Steel", SILVER, 1, 0.18),
         dark=mat("DarkMetal", (0.03, 0.03, 0.032), 1, 0.28),
-        sunmetal=mat("SunMetal", SUN, 1, 0.26),
+        bluemetal=mat("BlueMetal", (0.02, 0.14, 1.0), 1, 0.20),
         flash=mat("Flash", (0.9, 0.88, 0.84), 0, 0.3, 1.0),
         void=mat("Void", (0.0, 0.0, 0.0), 0, 0.9),
     )
@@ -372,7 +371,7 @@ def phone(P, name, w, h, t, r, back, frame, wall, bezel=.16, edge=.16):
 def mate(P):
     """Huawei Mate 90 Air, 165 x 81.4 x 6.6 mm, modelled in layers for the exploded view."""
     w, h, t, r = 8.14, 16.5, .66, 1.25
-    lacquer = mat("SunLacquer", SUN, .15, .28, 1.0)
+    lacquer = mat("BlackLacquer", INK, .1, .16, 1.0)
     root = empty("mate")
     L = {k: empty("L_" + k, root) for k in ("glass", "display", "mid", "board", "battery", "camera", "back")}
 
@@ -380,26 +379,26 @@ def mate(P):
     panel("Display", w - .30, h - .30, r - .15, -t/2 - .002, screen("mate", "horizon"), L["glass"])
     lathe("Punch", [(0, 0), (.17, 0), (.17, -.0015), (0, -.0015)], P["void"], L["glass"], z=h/2 - .55, y=-t/2 - .003, seg=32)
 
-    slab("Oled", w - .34, h - .34, r - .17, -t/2 + .062, -t/2 + .085, mat("OledBack", (.30, .42, .56), 1, .34), .01, 2, L["display"])
+    slab("Oled", w - .34, h - .34, r - .17, -t/2 + .062, -t/2 + .085, mat("OledBack", (.05, .08, .22), 1, .34), .01, 2, L["display"])
     panel("OledFace", w - .36, h - .36, r - .18, -t/2 + .0605, bpy.data.materials["Screen_mate"], L["display"])
     slab("OledDriver", 4.6, .75, .12, -t/2 + .085, -t/2 + .115, P["dark"], .01, 2, L["display"], z=-6.9)
-    slab("OledFlex", 1.9, 1.5, .10, -t/2 + .085, -t/2 + .10, mat("Flex", (.80, .26, .01), .2, .42), .004, 2, L["display"], z=-5.9)
+    slab("OledFlex", 1.9, 1.5, .10, -t/2 + .085, -t/2 + .10, mat("Flex", RED, .2, .42), .004, 2, L["display"], z=-5.9)
 
-    slab("Frame", w, h, r, -t/2 + .045, t/2 - .045, P["sunmetal"], .17, 7, L["mid"], inner=(w - .36, h - .36, r - .18))
+    slab("Frame", w, h, r, -t/2 + .045, t/2 - .045, P["bluemetal"], .17, 7, L["mid"], inner=(w - .36, h - .36, r - .18))
     slab("MidPlate", w - .34, h - .34, r - .17, -t/2 + .12, -t/2 + .15, mat("Plate", (.42, .41, .41), 1, .36), .004, 2, L["mid"])
     slab("VapourChamber", 5.9, 9.4, .5, -t/2 + .15, -t/2 + .165, P["steel"], .01, 2, L["mid"], z=1.6)
-    buttons(P, L["mid"], w, h, t, P["sunmetal"])
+    buttons(P, L["mid"], w, h, t, P["bluemetal"])
     port(P, L["mid"], h)
 
     # logic board: an L wrapped around the camera, with shields and passives
-    pcb = mat("PCB", (.005, .16, .22), .1, .38, .5)
+    pcb = mat("PCB", (.004, .012, .070), .1, .38, .5)
     B = L["board"]
     b0, b1 = -.16, -.12
     slab("Pcb", 7.2, 2.3, .25, b0, b1, pcb, .006, 2, B, z=2.4)
     slab("PcbArm", 1.7, 5.6, .2, b0, b1, pcb, .006, 2, B, x=2.75, z=4.6)
     slab("PcbLow", 6.6, 1.35, .22, b0, b1, pcb, .006, 2, B, z=-6.95)
     slab("Shield", 2.5, 1.75, .12, b1, b1 + .11, P["steel"], .03, 3, B, x=-2.0, z=2.4)
-    slab("SoC", 1.75, 1.75, .08, b1, b1 + .10, mat("SoC", (.01, .24, .80), .35, .30, 1.0), .015, 3, B, x=.45, z=2.4)
+    slab("SoC", 1.75, 1.75, .08, b1, b1 + .10, mat("SoC", (.015, .10, .95), .35, .30, 1.0), .015, 3, B, x=.45, z=2.4)
     slab("SoCRim", 1.95, 1.95, .10, b1, b1 + .05, P["steel"], .01, 2, B, x=.45, z=2.4)
     text("SoCText", "SoC", .46, P["flash"], B, x=.45, z=2.4, y=b1 + .1015, back=True)
     slab("Memory", 1.25, 1.55, .06, b1, b1 + .08, P["dark"], .01, 2, B, x=2.55, z=2.4)
@@ -414,13 +413,13 @@ def mate(P):
             slab("Smd", a, b, .008, b1, b1 + .045, rnd.choice((P["dark"], gold, P["steel"])), .004, 1, B, x=rnd.uniform(x0, x1), z=rnd.uniform(z0, z1), seg=1)
 
     K = L["battery"]
-    cell = mat("Cell", (.02, .30, .72), .0, .42)
+    cell = mat("Cell", (.006, .035, .42), .0, .42)
     slab("Battery", 6.7, 6.9, .28, -.16, .13, cell, .06, 4, K, z=-2.45)
     slab("BatteryTab", 6.7, .32, .04, -.10, .06, gold, .01, 2, K, z=1.12)
     ink = mat("Ink", (.85, .84, .83), 0, .5)
     text("BatText", "6500", 1.75, ink, K, z=-1.9, y=.1315, back=True)
     text("BatText2", "mAh   Si-C", .52, ink, K, z=-3.35, y=.1315, back=True, bold=False)
-    slab("BatLine", 5.4, .035, .012, .13, .1325, mat("InkCoral", CORAL, 0, .4), .0005, 1, K, z=-4.2, seg=2)
+    slab("BatLine", 5.4, .035, .012, .13, .1325, mat("InkRed", RED, 0, .4), .0005, 1, K, z=-4.2, seg=2)
 
     # camera stack: three sensors behind the ring
     C = L["camera"]
@@ -428,14 +427,14 @@ def mate(P):
     spots = ((-1.62, .95, .60), (1.62, .95, .60), (0, -1.82, .60))
     for i, (dx, dz, rr) in enumerate(spots):
         slab("Sensor", 1.35, 1.35, .12, -.13, .02, P["dark"], .03, 3, C, x=cx + dx, z=cz + dz)
-        lathe("Barrel", [(0, 0), (.58, 0), (.58, .13), (.54, .16), (.54, .24), (.47, .26), (.36, .24), (0, .24)], P["steel"] if i else P["sunmetal"], C, cx + dx, cz + dz, .02)
+        lathe("Barrel", [(0, 0), (.58, 0), (.58, .13), (.54, .16), (.54, .24), (.47, .26), (.36, .24), (0, .24)], P["steel"] if i else P["bluemetal"], C, cx + dx, cz + dz, .02)
         lathe("BarrelGlass", [(0, 0), (.36, 0), (.32, .03), (.18, .06), (0, .07)], P["pupil"], C, cx + dx, cz + dz, .26, seg=40)
 
     K = L["back"]
     slab("BackGlass", w - .05, h - .05, r - .025, t/2 - .07, t/2, lacquer, .06, 6, K)
     y = t/2
     R = 2.62
-    lathe("RingOuter", [(0, 0), (R, 0), (R, .05), (R - .03, .10), (R - .10, .125), (R - .19, .11), (R - .20, .07), (0, .07)], P["sunmetal"], K, cx, cz, y, seg=128)
+    lathe("RingOuter", [(0, 0), (R, 0), (R, .05), (R - .03, .10), (R - .10, .125), (R - .19, .11), (R - .20, .07), (0, .07)], P["bluemetal"], K, cx, cz, y, seg=128)
     lathe("RingKnurl", [(0, .05), (R - .20, .05), (R - .20, .15), (R - .24, .175), (R - .30, .175), (R - .31, .10), (0, .10)], P["steel"], K, cx, cz, y, seg=128)
     lathe("IslandGlass", [(0, .05), (R - .30, .05), (R - .30, .150), (R - .36, .172), (0, .19)], P["glass"], K, cx, cz, y, seg=128)
     disc("Core", 1.02, y + .1, y + .235, lacquer, K, cx, cz, .035, 96)
@@ -449,7 +448,7 @@ def mate(P):
 def honor(P):
     """Honor 700, 156 x 74.7 x 7.96 mm, rear display."""
     w, h, t = 7.47, 15.6, .796
-    mint = mat("MintGlass", MINT, .1, .22, 1.0)
+    mint = mat("FrostGlass", FROST, .1, .22, 1.0)
     root, y = phone(P, "honor", w, h, t, 1.2, mint, P["steel"], "sphere")
     B = lambda bx, by: (w/2 - bx, h/2 - by)
     slab("Deck", w - .42, 4.55, .95, y - .02, y + .13, mint, .10, 6, root, z=h/2 - .21 - 2.275)
@@ -458,7 +457,7 @@ def honor(P):
     x, z = B(3.0, 3.40); slab("Flash", .26, .72, .13, y + .12, y + .16, P["flash"], .015, 3, root, x=x, z=z)
     x, z = B(5.35, 2.48)
     slab("RearGlass", 2.75, 3.25, .62, y + .10, y + .155, P["glass"], .03, 4, root, x=x, z=z)
-    hot, pale = mat("DigitsCoral", (0, 0, 0), emit=CORAL, strength=1.6), mat("DigitsWhite", (0, 0, 0), emit=(1, .95, .93), strength=1.2)
+    hot, pale = mat("DigitsRed", (0, 0, 0), emit=RED, strength=2.2), mat("DigitsWhite", (0, 0, 0), emit=(1, .95, .93), strength=1.2)
     text("H", "20", 1.75, pale, root, x=x, z=z + .72, y=y + .157, back=True)
     text("M", "08", 1.75, hot, root, x=x, z=z - .72, y=y + .157, back=True)
     return root
@@ -468,7 +467,7 @@ def osta(P):
     """Huawei Osta O1 Pro, 144.1 x 87 x 6.7 mm, mirror gradient."""
     w, h, t = 8.7, 14.41, .67
     _, yy = grid(64, 512)
-    grad = np.where((yy < .42)[..., None], mix((1.0, .95, .80), (1.0, .72, .50), smooth(.12, .42, yy)), mix((1.0, .72, .50), (1.0, .40, .52), smooth(.42, .95, yy)))
+    grad = np.where((yy < .42)[..., None], mix((.90, .94, 1.0), (.45, .60, 1.0), smooth(.12, .42, yy)), mix((.45, .60, 1.0), (.05, .12, .72), smooth(.42, .95, yy)))
     back = mat("OstaGradient", image=image("osta_gradient", grad), metal=.30, rough=.22, coat=1.0)
     root, y = phone(P, "osta", w, h, t, 1.12, back, P["steel"], "ribbon")
     slab("Plateau", w - .7, 2.75, 1.36, y - .02, y + .14, P["steel"], .11, 6, root, z=h/2 - 2.0)
@@ -481,21 +480,21 @@ def osta(P):
 def choice(P):
     """Honor Choice T20, 168.3 x 78.3 x 8.8 mm. One 13 MP camera; the other rings are trim."""
     w, h, t = 7.83, 16.83, .88
-    satin = mat("SatinOcean", OCEAN, .35, .36)
-    root, y = phone(P, "choice", w, h, t, 1.05, satin, mat("OceanMetal", OCEAN, 1, .28), "circles", bezel=.24)
-    slab("Deck", w - .12, 4.8, 1.0, y - .03, y + .09, mat("GlossOcean", OCEAN_DEEP, .2, .10, 1.0), .08, 6, root, z=h/2 - .06 - 2.4)
+    satin = mat("SatinCobalt", COBALT, .35, .32)
+    root, y = phone(P, "choice", w, h, t, 1.05, satin, mat("CobaltMetal", COBALT, 1, .28), "circles", bezel=.24)
+    slab("Deck", w - .12, 4.8, 1.0, y - .03, y + .09, mat("GlossDeep", DEEP, .2, .10, 1.0), .08, 6, root, z=h/2 - .06 - 2.4)
     B = lambda bx, by: (w/2 - bx, h/2 - by)
     lens(P, root, *B(1.6, 1.6), y + .07, .80, .2)
     lens(P, root, *B(1.6, 3.5), y + .07, .80, .2)
     x, z = B(3.35, 2.55)
-    lens(P, root, x, z, y + .07, .66, .2, "sunmetal", "f")
+    lens(P, root, x, z, y + .07, .66, .2, "bluemetal", "f")
     return root
 
 
 def ultra(P):
     """Samsung Galaxy S25 Ultra, 162.8 x 77.6 x 8.2 mm."""
     w, h, t = 7.76, 16.28, .82
-    root, y = phone(P, "ultra", w, h, t, .72, mat("SatinLilac", LILAC, .45, .34, .35), mat("Titanium", (.55, .48, .80), 1, .33), "folds", bezel=.13, edge=.10)
+    root, y = phone(P, "ultra", w, h, t, .72, mat("SatinIce", (.30, .36, .56), .45, .34, .35), mat("Titanium", (.42, .48, .66), 1, .30), "folds", bezel=.13, edge=.10)
     B = lambda bx, by: (w/2 - bx, h/2 - by)
     for by in (1.62, 3.52, 5.42): lens(P, root, *B(1.62, by), y - .02, .80, .24, "dark")
     for by in (1.62, 3.52): lens(P, root, *B(3.45, by), y - .02, .47, .15, "dark", "s")
@@ -508,9 +507,9 @@ def poco(P):
     w, h, t = 7.524, 16.075, .829
     x, yy = grid(512, 1094)
     u = x / (512 / 1094) + .5
-    img = mix((.97, .99, .95), (.86, .95, .88), yy)
-    img = np.where(((u > .40) & (u < .72))[..., None], mix((.32, .84, .42), (.08, .66, .42), yy), img)
-    root, y = phone(P, "poco", w, h, t, .98, mat("PocoBack", image=image("poco_back", img[:, ::-1]), metal=.3, rough=.30, coat=.8), P["steel"], "beams")
+    img = mix((.07, .08, .14), (.02, .025, .06), yy)
+    img = np.where(((u > .40) & (u < .72))[..., None], mix((.16, .34, 1.0), (.05, .14, .78), yy), img)
+    root, y = phone(P, "poco", w, h, t, .98, mat("PocoBack", image=image("poco_back", img[:, ::-1]), metal=.3, rough=.30, coat=.8), P["dark"], "beams")
     B = lambda bx, by: (w/2 - bx, h/2 - by)
     for by in (1.75, 4.15): lens(P, root, *B(1.7, by), y - .02, .98, .22, "steel")
     x, z = B(3.35, 4.15); slab("Flash", .30, .95, .15, y - .01, y + .03, P["flash"], .015, 3, root, x=x, z=z)
@@ -525,11 +524,11 @@ def watch(P):
     slab("Case", w, h, 1.18, -t/2 + .05, t/2 - .16, alu, .34, 10, root, seg=22)
     slab("Crystal", w - .20, h - .20, 1.08, -t/2 - .05, -t/2 + .24, P["glass"], .19, 8, root, seg=22)
     slab("Sensor", 2.7, 2.7, 1.34, t/2 - .18, t/2, P["glass"], .10, 5, root, seg=22)
-    pale, hot = mat("DigitsWhite", (0, 0, 0), emit=(1, .97, .95), strength=1.15), mat("DigitsCoral", (0, 0, 0), emit=CORAL, strength=1.6)
+    pale, hot = mat("DigitsWhite", (0, 0, 0), emit=(1, .97, .95), strength=1.15), mat("DigitsRed", (0, 0, 0), emit=RED, strength=2.2)
     text("H", "10", 2.35, pale, root, z=.86, y=-t/2 - .053)
     text("M", "09", 2.35, hot, root, z=-.86, y=-t/2 - .053)
     lathe("Crown", [(0, 0), (.36, 0), (.36, .13), (.33, .17), (0, .17)], alu, root, w/2 - .03, .72, -.03, axis="X").rotation_euler = (0, 0, math.radians(-90))
-    lathe("CrownRing", [(0, 0), (.24, 0), (.24, .01), (0, .012)], P["sunmetal"], root, w/2 + .14, .72, -.03, axis="X").rotation_euler = (0, 0, math.radians(-90))
+    lathe("CrownRing", [(0, 0), (.24, 0), (.24, .01), (0, .012)], P["bluemetal"], root, w/2 + .14, .72, -.03, axis="X").rotation_euler = (0, 0, math.radians(-90))
     slab("SideButton", .05, 1.15, .02, -.14, .08, alu, .015, 3, root, x=w/2 + .005, z=-.72, seg=4)
 
     # band: a rounded strap swept round a wrist-shaped loop
@@ -552,14 +551,14 @@ def watch(P):
             j = (i + 1) % len(p)
             bm.faces.new((p[i], p[j], q[j], q[i])).smooth = True
     bm.faces.new(rings[0]); bm.faces.new(rings[-1])
-    finish(bm, "Band", mat("Fluoro", CORAL, 0, .42, .15), root)
+    finish(bm, "Band", mat("Fluoro", RED, 0, .42, .15), root)
     return root
 
 
 def milad(P):
     """Milad Tower silhouette, 435 m at 1 unit = 10 m, for the skyline."""
     root = empty("milad")
-    stone, lit = mat("Concrete", (.74, .76, .80), 0, .8), mat("PodLights", (0, 0, 0), emit=(1, .72, .30), strength=1.4)
+    stone, lit = mat("Concrete", (.05, .07, .20), 0, .7), mat("PodLights", (0, 0, 0), emit=(.45, .62, 1.0), strength=2.6)
     lathe("Shaft", [(0, 0), (2.6, 0), (1.9, 1.2), (1.45, 3.5), (1.15, 9), (.95, 18), (.85, 25), (0, 25)], stone, root, seg=8)
     lathe("Pod", [(0, 24.2), (.9, 24.2), (1.5, 25.0), (2.7, 26.3), (3.0, 27.0), (3.0, 27.9), (2.75, 28.6), (2.3, 29.2), (1.3, 30.2), (.8, 31.5), (0, 31.5)], stone, root, seg=48)
     for y in (26.55, 27.25, 27.75): lathe("Band", [(0, y - .06), (3.03, y - .06), (3.03, y + .06), (0, y + .06)], lit, root, seg=48)
@@ -616,7 +615,7 @@ def area(loc, target, sx, sy, power, color=(1, 1, 1)):
     aim(o, target)
 
 
-def setup(samples, size, transparent=True, ambient=.75, sky=(.86, .94, 1.0)):
+def setup(samples, size, transparent=True, ambient=.16, sky=(.10, .20, 1.0)):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -660,7 +659,7 @@ def save(name):
 
 def render(name, view, samples=96):
     P = palette()
-    add_wear(P["sunmetal"])
+    add_wear(P["bluemetal"])
     root = DEVICES[name](P)
     setup(samples, (880, 1100))
 
@@ -671,10 +670,11 @@ def render(name, view, samples=96):
     dist = 40 if isw else 71
     camera((0, -dist, 3.2), (0, 1.2 if isw else 0, 0), 124)
     k = .5 if isw else 1.0
-    area((-17*k, -20*k, 9*k), (0, 0, 0), 7*k, 26*k, 1500*k*k)
-    area((19*k, -9*k, 3*k), (0, 0, 0), 5*k, 28*k, 1300*k*k)
-    area((0, -6*k, 24*k), (0, 0, 0), 22*k, 9*k, 1100*k*k)
-    area((-6*k, -34*k, -14*k), (0, 0, 0), 20*k, 8*k, 350*k*k)
+    area((-17*k, -20*k, 9*k), (0, 0, 0), 4.5*k, 26*k, 2100*k*k)
+    area((19*k, -9*k, 3*k), (0, 0, 0), 3.5*k, 28*k, 5200*k*k, (.10, .24, 1))
+    area((0, -6*k, 24*k), (0, 0, 0), 22*k, 9*k, 1500*k*k, (.72, .82, 1))
+    area((-6*k, -34*k, -14*k), (0, 0, 0), 20*k, 8*k, 500*k*k, (.2, .35, 1))
+    area((-20*k, 9*k, 4*k), (0, 0, 0), 3*k, 28*k, 6500*k*k, (.08, .22, 1))
     save(f"{name}-{view}")
 
 
@@ -694,7 +694,7 @@ def aril(name, material, parent=None, detail=4):
     return finish(bm, name, material, parent)
 
 
-CANDY = dict(ruby=(.90, .02, .10), coral=(1.0, .16, .06), honey=(1.0, .52, .03), aqua=(.02, .52, .80), mint=(.06, .70, .42))
+CANDY = dict(ruby=(.72, .004, .022))
 
 
 def flesh(tint="ruby"):
@@ -721,32 +721,32 @@ def scatter(spots, size, seed=3):
 def scene(name, samples=128):
     """Editorial stills for the journal and the static anatomy fallback."""
     P = palette()
-    add_wear(P["sunmetal"])
+    add_wear(P["bluemetal"])
     if name == "exploded":
         setup(samples, (1400, 1100))
         root = mate(P)
         for k, dy in EXPLODE.items(): bpy.data.objects["L_" + k].location.y = dy
         root.rotation_euler = (math.radians(12), 0, math.radians(180 - 52))
         camera((0, -78, 10), (0, 0, 0), 88)
-        area((-22, -16, 12), (0, 0, 0), 7, 28, 1900); area((22, -12, 4), (0, 0, 0), 6, 28, 1700)
-        area((0, -4, 26), (0, 0, 0), 26, 10, 1500)
+        area((-22, -16, 12), (0, 0, 0), 5, 28, 3000); area((22, -12, 4), (0, 0, 0), 5, 28, 6000, (.10, .24, 1))
+        area((0, -4, 26), (0, 0, 0), 26, 10, 2600, (.72, .82, 1))
     elif name == "lineup":
-        setup(samples, (1600, 1120), False, .85, (.62, .86, 1.0))
+        setup(samples, (1600, 1120), False, .30, (.008, .035, .55))
         for i, k in enumerate(("choice", "ultra", "honor", "mate", "poco", "osta")):
             o = DEVICES[k](P)
             o.rotation_euler = (0, 0, math.radians(180 - 38))
             o.location = ((i - 2.5) * 6.3, (i - 2.5) * 1.2, {"choice": 8.415, "ultra": 8.14, "honor": 7.8, "mate": 8.25, "poco": 8.04, "osta": 7.205}[k])
-        slab("Floor", 400, .2, .05, -200, 200, mat("Floor", (.36, .70, .95), 0, .22, 0), .001, 1, z=-.12)
+        slab("Floor", 400, .2, .05, -200, 200, mat("Floor", (.003, .006, .035), 0, .12, 0), .001, 1, z=-.12)
         camera((-4, -74, 13), (0, 0, 7.2), 66)
-        area((-26, -10, 26), (0, 0, 8), 8, 30, 3000); area((30, -12, 16), (0, 0, 8), 6, 30, 2200)
-        area((0, 26, 14), (0, 0, 8), 50, 8, 1500, (1, .93, .78))
+        area((-26, -10, 26), (0, 0, 8), 6, 30, 4600); area((30, -12, 16), (0, 0, 8), 5, 30, 7000, (.10, .24, 1))
+        area((0, 26, 14), (0, 0, 8), 60, 14, 9000, (.05, .16, 1))
     elif name == "macro":
-        setup(samples, (1400, 1050), False, .85, (.62, .86, 1.0))
+        setup(samples, (1400, 1050), False, .30, (.008, .035, .55))
         root = mate(P)
         root.rotation_euler = (math.radians(90), 0, math.radians(200))   # lying on its screen
         root.location = (0, 0, .33)
         bpy.context.view_layer.update()
-        slab("Floor", 400, .2, .05, -200, 200, mat("Floor", (.10, .52, .95), 0, .25, 0), .001, 1, z=-.12)
+        slab("Floor", 400, .2, .05, -200, 200, mat("Floor", (.004, .010, .070), 0, .14, 0), .001, 1, z=-.12)
         rnd, spots = random.Random(11), []
         lo, hi = Vector((-7, -11, 0)), Vector((8, 9, 0))
         inv = root.matrix_world.inverted()
@@ -761,14 +761,14 @@ def scene(name, samples=128):
         scatter(spots, .50)
         c = root.matrix_world @ Vector((0, .45, 4.85))
         camera(c + Vector((4.5, -17, 8.5)), c + Vector((.3, .6, -.3)), 62, c + Vector((0, -1.2, 0)), 1.0)
-        area((-13, 12, 9), c, 5, 20, 1100); area((13, 7, 9), c, 4, 20, 800); area((0, 2, 18), c, 14, 8, 600)
-        area((3, 22, 3.0), c, 16, 4, 300, (1, .95, .85))
+        area((-13, 12, 9), c, 4, 20, 3600, (.12, .28, 1)); area((13, 7, 9), c, 3, 20, 1900); area((0, 2, 18), c, 14, 5, 900, (.8, .87, 1))
+        area((3, 22, 3.0), c, 18, 3, 1500, (.06, .18, 1))
     elif name == "surface":
-        setup(samples, (1400, 1050), False, .85, (.62, .86, 1.0))
+        setup(samples, (1400, 1050), False, .30, (.008, .035, .55))
         root = osta(P)
         root.rotation_euler = (math.radians(-58), math.radians(0), math.radians(24))
         camera((3, -24, 7), (0, 0, .2), 80, (0, -3, -1.0), 1.0)
-        area((-18, 6, 14), (0, 0, 0), 6, 26, 900); area((16, 10, 12), (0, 0, 0), 5, 26, 700)
+        area((-18, 6, 14), (0, 0, 0), 5, 26, 1500); area((16, 10, 12), (0, 0, 0), 4, 26, 3000, (.12, .28, 1))
     save(name)
 
 

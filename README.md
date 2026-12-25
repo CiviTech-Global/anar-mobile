@@ -2,7 +2,7 @@
 
 **Live site: https://civitech-global.github.io/anar-mobile/**
 
-A bilingual (Persian and English) site for exploring phones and watches: a scroll-driven 3D opening on a sunny day in Tehran, a device collection with 3D models, a true-scale comparison, a journal, and a map of mobile shops.
+A bilingual (Persian and English) site for exploring phones and watches: a scroll-driven 3D opening over Tehran at night, a device collection with 3D models, a true-scale comparison, a journal, and a map of mobile shops.
 
 ## Run it
 
@@ -46,17 +46,18 @@ Every push to `main` rebuilds the site and updates the live page, through `.gith
 
 | Effect | Where |
 | --- | --- |
+| Giant title behind the phone | An alpha-cut plane in the scene (`word.ts`) |
 | Displacement mapping, fractals | Alborz mountains, ridged multifractal (`city.ts`); clouds (`life.ts`) |
 | Procedural textures, emissive windows, edge wear | Building shader (`city.ts`); worn metal on devices (`life.ts`, `_WEAR` attribute from Blender) |
 | Instancing | Buildings, rooftop details, trees, birds, pomegranate seeds |
 | Alpha masking | Tree foliage (`city.ts`) |
-| Planar reflection, flow map | Shallow water (`ground.ts`) |
+| Planar reflection, flow map | Black water (`ground.ts`) |
 | Soft shadows, ambient occlusion | Sun shadow map (`stage.ts`); screen-space pass (`post.ts`) |
 | Volumetric light, smoke | Ray-marched pass with a 3D noise volume (`post.ts`) |
 | Emissive bloom, depth of field | `post.ts`, `stage.ts` |
-| Flocking, particles | Boids (white birds) and drifting petals (`life.ts`) |
+| Flocking, particles | Boids (birds) and drifting motes of light (`life.ts`) |
 | Subsurface scattering | Pomegranate seeds: approximated live (`life.ts`), path-traced in the stills (Blender) |
-| Golden hour | Sky and light model, midday to golden hour to pink dusk on scroll (`glsl.ts`, `stage.ts`) |
+| Golden hour | Sky and light model, cobalt night with a golden hour partway through the scroll (`glsl.ts`, `stage.ts`) |
 
 Quality adapts to the device: when frames run long, resolution drops first, then depth of field and occlusion, then volumetrics. Append `?q=0` to `?q=3` to fix a level for testing. Visitors who prefer reduced motion, or have no WebGL 2, get a static version with the same content.
 
@@ -66,4 +67,4 @@ Quality adapts to the device: when frames run long, resolution drops first, then
 - **Models** were made for this site from published dimensions and reference photos. Finishes are Anar's own, not official colours, and the page says so.
 - **City and shops** are OpenStreetMap data, © OpenStreetMap contributors, under the ODbL. Building footprints near the centre are real; heights are mapped where available and estimated elsewhere, and the outer city is generated. Refresh the snapshot with `npm run data`.
 - **Map tiles** come from OpenFreeMap at runtime. Everything else, fonts included, is served from the site itself.
-- **Font**: Estedad, for both Persian and Latin, under the SIL Open Font License.
+- **Fonts**: Krona One (Latin headings), Changa (Persian headings) and Estedad (text), all under the SIL Open Font License.

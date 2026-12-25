@@ -85,13 +85,13 @@ export function buildCity(data: number[][], u: WorldUniforms, low: boolean) {
         // procedural masonry: stained stone, floor bands
         float stain = fbm(wall * vec2(3., 1.1) + vSize.w * 50.);
         float hueId = hash11(vSize.w * 53.7);
-        vec3 paint = hueId < .42 ? vec3(.90, .88, .83) : hueId < .56 ? vec3(.93, .74, .55) : hueId < .67 ? vec3(.95, .62, .52) : hueId < .77 ? vec3(.56, .80, .90) : hueId < .86 ? vec3(.60, .86, .74) : hueId < .94 ? vec3(.97, .80, .38) : vec3(.90, .62, .74);
+        vec3 paint = mix(vec3(.035, .050, .17), vec3(.09, .13, .36), hueId);
         diffuseColor.rgb *= paint * mix(.86, 1.04, vSize.w) * (.84 + .3 * stain);
         // edge wear: corners and parapets rubbed back to pale stone, broken up by noise
         float edge = max(smoothstep(halfW - .16, halfW, abs(wall.x)), smoothstep(vSize.y - .16, vSize.y, wall.y)) * side;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.97, .96, .93), edge * smoothstep(.40, .62, fbm(wall * 7. + vSize.w * 9.)) * .8);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.26, .34, .74), edge * smoothstep(.40, .62, fbm(wall * 7. + vSize.w * 9.)) * .8);
         // contact occlusion where walls meet the street
-        diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.46, .54, .66), vec3(1.), smoothstep(0., .9, wall.y)), side);
+        diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.30), vec3(1.), smoothstep(0., .9, wall.y)), side);
         // window grid
         vec2 cell = vec2(.30, .32), id = floor(wall / cell), f = fract(wall / cell);
         float faceId = vFace.x * 3. + vFace.z * 7. + vSize.w * 91.;
@@ -102,14 +102,14 @@ export function buildCity(data: number[][], u: WorldUniforms, low: boolean) {
         float fade = 1. - smoothstep(.35, .9, max(aa.x, aa.y));
         float win = wm.x * wm.y * side * step(.3, wall.y) * step(wall.y, vSize.y - .18);
         float occupied = hash21(id + faceId);
-        float lit = step(1. - mix(.10, .52, smoothstep(.25, .9, uNight)), occupied);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.16, .36, .56), vec3(.34, .60, .80), hash21(id + 2.3)), win * .9 * mix(.45, 1., fade));`)
+        float lit = step(1. - mix(.20, .42, smoothstep(.1, .9, uNight)), occupied);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.008, .012, .040), win * .9 * mix(.45, 1., fade));`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .16, win * fade);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float hue = hash21(id * 1.7 + faceId);
-        vec3 lamp = hue > .92 ? vec3(.40, .90, 1.) : hue > .84 ? vec3(1., .50, .66) : mix(vec3(1., .66, .24), vec3(1., .86, .56), hue);
+        vec3 lamp = hue > .97 ? vec3(1., .06, .10) : hue > .80 ? vec3(1., .74, .44) : mix(vec3(.16, .34, 1.), vec3(.66, .80, 1.), hue);
         float curtain = .45 + .55 * vnoise(wall * 14. + faceId);
-        float glow = 2.3 * smoothstep(.25, .85, uNight) * (.35 + hash21(id + 4.7));
+        float glow = mix(1.5, 2.4, smoothstep(.1, .85, uNight)) * (.35 + hash21(id + 4.7));
         totalEmissiveRadiance += lamp * lit * glow * mix(win * curtain, .16 * side * step(.3, wall.y), 1. - fade);`)
   }
   return { mesh, list }
@@ -133,7 +133,7 @@ export function buildRoofs(list: { x: number; z: number; w: number; d: number; a
       o.updateMatrix(); items.push(o.matrix.clone())
     }
   }
-  const mat = new THREE.MeshStandardMaterial({ color: 0xe6ecf0, roughness: .7, metalness: .1 })
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1a2350, roughness: .7, metalness: .1 })
   mat.onBeforeCompile = s => airPerspective(s, u)
   const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), mat, items.length)
   items.forEach((x, i) => m.setMatrixAt(i, x))
@@ -179,7 +179,7 @@ export function buildTrees(list: { x: number; z: number; w: number; d: number }[
     airPerspective(s, u)
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 v = normalize(vWPos - cameraPosition);
-        totalEmissiveRadiance += diffuseColor.rgb * (.22 + vec3(1.2, 1.1, .4) * pow(max(dot(v, uSun), 0.), 8.)) * (1. - .6 * smoothstep(.5, 1., uNight)); }`)
+        totalEmissiveRadiance += diffuseColor.rgb * (.22 + vec3(.6, 1.0, 3.0) * pow(max(dot(v, uSun), 0.), 8.)) * (1. - .6 * smoothstep(.5, 1., uNight)); }`)
   }
   const m = new THREE.InstancedMesh(geo, mat, count), o = new THREE.Object3D(), tint = new THREE.Color()
   let n = 0, guard = 0
@@ -190,8 +190,8 @@ export function buildTrees(list: { x: number; z: number; w: number; d: number }[
     if (!ring && list.some(q => Math.abs(q.x - x) < q.w * .62 + .3 && Math.abs(q.z - z) < q.d * .62 + .3)) continue
     const k = .8 + rnd() * .9
     o.position.set(x, 0, z); o.rotation.y = rnd() * 6.3; o.scale.set(k, k, k); o.updateMatrix()
-    const h = rnd() // mostly greens, with some spring blossom
-    m.setColorAt(n, tint.setHSL(...(h < .82 ? [.25 + rnd() * .12, .55 + rnd() * .2, .26 + rnd() * .12] : h < .93 ? [.95, .8, .72] : [.12, .9, .55]) as [number, number, number]))
+    const h = rnd()
+    m.setColorAt(n, tint.setHSL(...[.62 + h * .04, .6, .05 + rnd() * .06] as [number, number, number]))
     m.setMatrixAt(n++, o.matrix)
   }
   m.count = n
@@ -227,8 +227,8 @@ export function buildAlborz(u: WorldUniforms, low: boolean) {
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 gn = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
         float snow = smoothstep(26., 44., vWPos.y + 12. * fbm(vWPos.xz * .12)) * smoothstep(.30, .72, abs(gn.y));
-        vec3 slope = mix(vec3(.24, .46, .22), vec3(.40, .42, .52), smoothstep(8., 30., vWPos.y + 10. * fbm(vWPos.xz * .08)));
-        diffuseColor.rgb = mix(slope * (.7 + .7 * fbm(vWPos.xz * .3)), vec3(.96, .98, 1.), snow); }`)
+        vec3 slope = mix(vec3(.02, .03, .12), vec3(.05, .07, .22), smoothstep(8., 30., vWPos.y + 10. * fbm(vWPos.xz * .08)));
+        diffuseColor.rgb = mix(slope * (.7 + .7 * fbm(vWPos.xz * .3)), vec3(.30, .38, .80), snow); }`)
   }
   const m = new THREE.Mesh(geo, mat)
   m.position.set(0, 0, -330)

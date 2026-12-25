@@ -28,7 +28,7 @@ if (!calm && webgl) {
   document.documentElement.classList.add('cinematic')
   const canvas = $<HTMLCanvasElement>('.world')
   import('./world/stage').then(async ({ Stage }) => {
-    const stage = new Stage(canvas, side, small, params.has('q') ? +params.get('q')! : undefined)
+    const stage = new Stage(canvas, side, small, c.word, params.has('q') ? +params.get('q')! : undefined)
     buildCinema(stage, side)
     order()
     await stage.load(BASE)
@@ -48,6 +48,7 @@ if (!calm) {
   for (const p of $$('.panel')) gsap.fromTo($('.panel__in', p), { clipPath: 'inset(10vh 4vw 0vh 4vw)' }, { clipPath: 'inset(0vh 0vw 0vh 0vw)', ease: 'none', scrollTrigger: { trigger: p, start: 'top 92%', end: 'top 12%', scrub: true } })
   for (const i of $$('.story__i img')) gsap.fromTo(i, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: i.parentElement!, scrub: true } })
   for (const t of $$('.tile')) gsap.fromTo(t, { clipPath: 'inset(22% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: t, start: 'top 90%', once: true } })
+  for (const g of $$('.ghost')) gsap.fromTo(g, { xPercent: 12 * side }, { xPercent: -12 * side, ease: 'none', scrollTrigger: { trigger: g.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } })
   gsap.from('.foot__mark', { yPercent: 55, ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top 70%', end: 'bottom bottom', scrub: true } })
 }
 /** The cinema timeline is created after the others but sits first on the page. */
@@ -72,7 +73,7 @@ addEventListener('scroll', () => {
 top.addEventListener('focusin', () => top.classList.remove('away'))
 function toggleMenu(open: boolean) {
   burger.setAttribute('aria-expanded', String(open)); top.classList.toggle('solid', false)
-  if (open) { menu.hidden = false; top.dataset.tone = 'blue'; lenis?.stop(); if (!calm) gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .8, ease: 'expo.out' }) }
+  if (open) { menu.hidden = false; top.dataset.tone = 'cobalt'; lenis?.stop(); if (!calm) gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .8, ease: 'expo.out' }) }
   else { menu.hidden = true; lenis?.start(); ScrollTrigger.update() }
 }
 burger.addEventListener('click', () => toggleMenu(!!menu.hidden))
